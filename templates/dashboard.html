@@ -1,0 +1,162 @@
+{% extends 'layout.html' %}
+{% block body %}
+<style>
+table.table {
+  width: calc(100% - 40px);
+  border-collapse: collapse;
+  margin-top: 20px;
+  margin-left: 20px;
+  margin-right: 20px;
+  align-items: center;
+}
+
+table.table th, table.table td {
+  border: 2px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+table.table th {
+  background-color: #4CAF50;
+  color: white;
+}
+
+button.edit {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button.delete {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button.edit:hover, button.delete:hover {
+  opacity: 0.8;
+}
+
+.uploader-section {
+  background: linear-gradient(135deg, #efe898 0%, #4CAF50 100%);
+  padding: 20px 25px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.uploader-section form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.uploader-section .form-control {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.uploader-section button {
+  background-color:#7dee81;
+  color: white;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.uploader-section button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.action-section {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+
+.action-section .btn {
+  border-radius: 4px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.action-section .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+</style>
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">S.no.</th>
+      <th scope="col">Title</th>
+      <th scope="col">Date</th>
+      <th scope="col">Blog By</th>
+      <th scope="col">Edit</th>
+      <th scope="col">Delete</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for post in posts %}
+    <tr>
+      <td>{{post.s_no}}</td>
+      <td>{{post.title}}</td>
+      <td>{{post.date}}</td>
+      <td>{{post.blogby}}</td>
+     <td>
+  <a href="/edit/{{ post.s_no }}">
+    <button class="edit">Edit</button>
+  </a>
+</td>
+<td>
+  <a href="/delete/{{ post.s_no }}">
+    <button class="delete">Delete</button>
+  </a>
+</td>
+
+
+    </tr>
+    {% endfor %}
+   
+  </tbody>
+</table>
+<hr>
+<!-- File Upload Section -->
+<div class="uploader-section">
+  <form action="/uploader" method="post" enctype="multipart/form-data">
+    <input type="file" name="file1" class="form-control">
+    <button type="submit">Upload File</button>
+  </form>
+</div>
+
+<!-- Action Section -->
+<div class="action-section">
+  <a href="/edit/0" class="btn btn-primary px-6 py-2">
+    Create New Post
+  </a>
+  <a href="/logout" class="btn btn-secondary px-6 py-2">
+    Logout
+  </a>
+</div>
+<hr>
+
+
+{% endblock %}

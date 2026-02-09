@@ -1,0 +1,398 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ post.title }} - {{ params['blog_name'] }}{% endblock %}
+{% block description %}{{ post.content | striptags | truncate(150) }}{% endblock %}
+
+{% block body %}
+
+<div class="ftco-blocks-cover-1">
+  <div class="site-section-cover overlay" data-stellar-background-ratio="0.5"
+    style="background-image: url('{{ url_for('static', filename='uploads/' + (post.img or 'default.jpg')) }}')">
+    <div class="container">
+      <div class="row align-items-center justify-content-center text-center">
+        <div class="col-md-7">
+          <span class="d-block mb-3 text-white" data-aos="fade-up">{{post.date}} <span
+              class="mx-2 text-primary">&bullet;</span> by {{post.blogby}} <span
+              class="mx-2 text-primary">&bullet;</span> <i class="fa fa-clock-o"></i> {{
+            (post.content|striptags|wordcount / 200)|round(0, 'ceil')|int }} min read</span>
+          <h1 class="mb-4" data-aos="fade-up" data-aos-delay="100">{{post.title}}</h1>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- main blog content -->
+<div class="site-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-8 blog-content">
+
+        <div class="content-body">
+          {% if post.tldr %}
+          <!-- AI Post Summary (TL;DR) -->
+          <div class="ai-summary-box mb-5 p-4 rounded shadow-sm" style="background: linear-gradient(135deg, rgba(239, 186, 108, 0.1) 0%, rgba(239, 186, 108, 0.05) 100%); 
+                   border-left: 5px solid #efba6c; 
+                   border-radius: 12px !important;
+                   position: relative;
+                   overflow: hidden;">
+            <div
+              style="position: absolute; top: -10px; right: -10px; font-size: 80px; opacity: 0.05; color: #efba6c; pointer-events: none;">
+              <i class="fa fa-sparkles"></i>
+            </div>
+            <h5 class="mb-3 d-flex align-items-center"
+              style="color: #efba6c; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; font-size: 0.85rem;">
+              <i class="fa fa-bolt mr-2"></i> Quick AI Overview
+            </h5>
+            <p class="mb-0 italic"
+              style="color: var(--text-color); font-size: 1.1rem; line-height: 1.6; font-style: italic;">
+              "{{ post.tldr }}"
+            </p>
+          </div>
+          {% endif %}
+
+          {{post.content | safe}}
+        </div>
+
+
+        <div class="pt-5">
+          <p>Categories: <a href="#">Design</a>, <a href="#">Events</a> Tags: <a href="#">#html</a>, <a
+              href="#">#trends</a></p>
+        </div>
+
+        <div class="pt-3 border-top">
+          <h4 class="mb-3">Share this post:</h4>
+          <a href="https://wa.me/?text={{ post.title }} {{ request.url }}" target="_blank"
+            class="btn btn-success btn-sm"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+          <a href="https://twitter.com/intent/tweet?text={{ post.title }}&url={{ request.url }}" target="_blank"
+            class="btn btn-info btn-sm text-white"><i class="fab fa-x-twitter"></i> X (Twitter)</a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url }}" target="_blank"
+            class="btn btn-primary btn-sm"><i class="fab fa-facebook"></i> Facebook</a>
+        </div>
+
+        <!-- Recommended posts section -->
+        <div class="pt-5 mt-5 border-top">
+          <h3 class="mb-4" style="color: var(--heading-color); font-weight: 700;">Recommended for You</h3>
+          <div class="row">
+            {% for rec_post in recommended_posts %}
+            <div class="col-md-4 mb-4">
+              <div class="post-entry-1 h-100 shadow-sm transition-hover"
+                style="border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; background: var(--card-bg); transition: transform 0.3s ease;">
+                <a href="{{ url_for('post_rout', post_slug=rec_post.slug) }}">
+                  <div style="height: 140px; overflow: hidden;">
+                    <img src="{{ url_for('static', filename='uploads/' + rec_post.img) }}" alt="Image" class="img-fluid"
+                      style="height: 100%; width: 100%; object-fit: cover;">
+                  </div>
+                </a>
+                <div class="p-3">
+                  <h4 style="font-size: 1.05rem; line-height: 1.4; margin-bottom: 0;">
+                    <a href="{{ url_for('post_rout', post_slug=rec_post.slug) }}"
+                      style="color: var(--text-color); font-weight: 600;">
+                      {{ rec_post.title | truncate(50) }}
+                    </a>
+                  </h4>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <style>
+          .transition-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+          }
+        </style>
+
+        <!-- Post Reactions Segment -->
+        {% set reactions = reactions if reactions is defined else none %}
+        <div class="pt-5 mt-5 border-top" id="reactions-section">
+          <h3 class="mb-4" style="color: var(--heading-color);">How did you like this post?</h3>
+          <div class="reaction-bar d-flex align-items-center mb-5 p-3 rounded shadow-sm"
+            style="background: var(--card-bg); border: 1px solid var(--border-color);">
+            <div class="react-item mr-4 d-flex align-items-center" style="cursor: pointer;"
+              onclick="sendReaction('likes')">
+              <span class="mr-2" style="font-size: 24px;">❤️</span>
+              <span id="count-likes" class="font-weight-bold" style="color: var(--text-color);">{{ reactions.likes if
+                reactions else 0 }}</span>
+            </div>
+            <div class="react-item mr-4 d-flex align-items-center" style="cursor: pointer;"
+              onclick="sendReaction('loves')">
+              <span class="mr-2" style="font-size: 24px;">😍</span>
+              <span id="count-loves" class="font-weight-bold" style="color: var(--text-color);">{{ reactions.loves if
+                reactions else 0 }}</span>
+            </div>
+            <div class="react-item mr-4 d-flex align-items-center" style="cursor: pointer;"
+              onclick="sendReaction('wows')">
+              <span class="mr-2" style="font-size: 24px;">😲</span>
+              <span id="count-wows" class="font-weight-bold" style="color: var(--text-color);">{{ reactions.wows if
+                reactions else 0 }}</span>
+            </div>
+            <div class="react-item d-flex align-items-center" style="cursor: pointer;" onclick="sendReaction('thanks')">
+              <span class="mr-2" style="font-size: 24px;">🙏</span>
+              <span id="count-thanks" class="font-weight-bold" style="color: var(--text-color);">{{ reactions.thanks if
+                reactions else 0 }}</span>
+            </div>
+          </div>
+          <script>
+            function sendReaction(type) {
+              fetch('/react', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  post_slug: '{{post.slug}}',
+                  type: type
+                }),
+              })
+                .then(response => response.json())
+                .then(data => {
+                  if (data.likes !== undefined) {
+                    document.getElementById('count-likes').innerText = data.likes;
+                    document.getElementById('count-loves').innerText = data.loves;
+                    document.getElementById('count-wows').innerText = data.wows;
+                    document.getElementById('count-thanks').innerText = data.thanks;
+
+                    // Simple animation effect
+                    const item = event.currentTarget;
+                    item.style.transform = 'scale(1.2)';
+                    setTimeout(() => item.style.transform = 'scale(1)', 200);
+                  }
+                })
+                .catch((error) => {
+                  console.error('Error:', error);
+                });
+            }
+          </script>
+        </div>
+
+        <!-- comment section logic for threading -->
+        {% macro render_comment(comment_node, depth=0) %}
+        <li class="comment" id="comment-{{ comment_node.data.s_no }}">
+          <div class="vcard bio">
+            <img src="{{ url_for('static', filename='images/person_1.jpg') }}" alt="Image">
+          </div>
+          <div class="comment-body"
+            style="border-left: {{ '2px solid var(--border-color)' if depth > 0 else 'none' }}; padding-left: {{ '20px' if depth > 0 else '0' }};">
+            <h3>{{ comment_node.data.name }}</h3>
+            <div class="meta">{{ comment_node.data.date.strftime('%B %d, %Y at %I:%M%p') }}</div>
+            <div class="comment-text" style="color: var(--text-color);">
+              {{ comment_node.data.message | markdown | safe }}
+            </div>
+            <p>
+              <a href="#comment-form" class="reply"
+                onclick="setReplyTo('{{ comment_node.data.s_no }}', '{{ comment_node.data.name }}')">Reply</a>
+              {% if comment_node.data.website %}
+              <span class="mx-2">&bullet;</span>
+              <a href="{{ comment_node.data.website }}" target="_blank" class="reply">Visit Website</a>
+              {% endif %}
+            </p>
+          </div>
+          {% if comment_node.replies %}
+          <ul class="children">
+            {% for reply in comment_node.replies %}
+            {{ render_comment(reply, depth + 1) }}
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+        {% endmacro %}
+
+        <div class="pt-5 mt-5">
+          <h3 class="mb-5" style="color: var(--heading-color);">{{comments_count}} Comments</h3>
+          <ul class="comment-list">
+            {% for comment_node in comments %}
+            {{ render_comment(comment_node) }}
+            {% endfor %}
+          </ul>
+          <!-- END comment-list -->
+
+          <div class="comment-form-wrap pt-5" id="comment-form">
+            <h3 class="mb-5" id="form-title">Leave a comment</h3>
+            <div id="replying-to-indicator" class="alert alert-info py-2" style="display: none;">
+              Replying to <span id="reply-author" class="font-weight-bold"></span>
+              <button type="button" class="close" onclick="cancelReply()">&times;</button>
+            </div>
+            <form action="{{ url_for('add_comment') }}" method="POST" class="">
+              <input type="hidden" name="post_slug" value="{{post.slug}}">
+              <input type="hidden" name="parent_id" id="parent_id_input" value="">
+              <div class="form-group">
+                <label for="name">Name *</label>
+                <input type="text" class="form-control" id="name" name="name" required>
+              </div>
+              <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" class="form-control" id="email" name="email" required
+                  oninvalid="this.setCustomValidity('please enter a valid mail')" oninput="this.setCustomValidity('')">
+              </div>
+              <div class="form-group">
+                <label for="website">Website</label>
+                <input type="url" class="form-control" id="website" name="website">
+              </div>
+
+              <div class="form-group">
+                <label for="message">Message</label>
+                <textarea name="message" id="message" cols="30" rows="10" class="form-control" required
+                  placeholder="You can use **bold**, *italics*, and [links](url) here..."></textarea>
+              </div>
+              <div class="form-group">
+                <input type="submit" value="Post Comment" class="btn btn-primary btn-md text-white">
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+        <script>
+          function setReplyTo(id, name) {
+            document.getElementById('parent_id_input').value = id;
+            document.getElementById('reply-author').innerText = name;
+            document.getElementById('replying-to-indicator').style.display = 'block';
+            document.getElementById('form-title').innerText = 'Reply to Comment';
+
+            // Focus on message box
+            document.getElementById('message').focus();
+
+            // Scroll to form
+            document.getElementById('comment-form').scrollIntoView({ behavior: 'smooth' });
+          }
+
+          function cancelReply() {
+            document.getElementById('parent_id_input').value = '';
+            document.getElementById('replying-to-indicator').style.display = 'none';
+            document.getElementById('form-title').innerText = 'Leave a comment';
+          }
+        </script>
+
+      </div>
+      <div class="col-md-4 sidebar">
+        <!-- Smart Table of Contents sidebar-box -->
+        <div class="sidebar-box shadow-sm rounded" id="toc-container"
+          style="display: none; position: sticky; top: 100px;">
+          <h3 class="text-black mb-3"><i class="fa fa-list-ul mr-2"></i>Table of Contents</h3>
+          <nav id="toc" class="toc">
+            <ul class="list-unstyled" id="toc-list" style="font-size: 14px; line-height: 1.6;">
+              <!-- JS will populate this -->
+            </ul>
+          </nav>
+        </div>
+
+        <div class="sidebar-box">
+          <form action="#" class="search-form">
+            <div class="form-group">
+              <span class="icon fa fa-search"></span>
+              <input type="text" class="form-control" placeholder="Type a keyword and hit enter">
+            </div>
+          </form>
+        </div>
+
+        <!-- Tip Jar / Support Creator Widget -->
+        <div class="sidebar-box shadow-sm rounded p-4 text-center"
+          style="background: linear-gradient(135deg, #ffdd00 0%, #f7b500 100%); border: none;">
+          <div class="coffee-icon mb-3" style="font-size: 40px;">☕</div>
+          <h3 class="text-black font-weight-bold mb-2" style="font-size: 1.25rem;">Buy me a coffee</h3>
+          <p class="text-black opacity-8 mb-4" style="font-size: 0.9rem; line-height: 1.4;">If you enjoyed my content,
+            consider supporting my work!</p>
+          <a href="#" class="btn btn-dark btn-md px-4 py-2 font-weight-bold"
+            style="border-radius: 30px; letter-spacing: 0.5px;">
+            Support $5
+          </a>
+        </div>
+        <div class="sidebar-box">
+          <div class="categories">
+            <h3>Categories</h3>
+            <li><a href="#">Creatives <span>(12)</span></a></li>
+            <li><a href="#">News <span>(22)</span></a></li>
+            <li><a href="#">Design <span>(37)</span></a></li>
+            <li><a href="#">HTML <span>(42)</span></a></li>
+            <li><a href="#">Web Development <span>(14)</span></a></li>
+          </div>
+        </div>
+        <div class="sidebar-box">
+          <img src="{{ url_for('static', filename='images/person_1.jpg') }}" alt="Image"
+            class="img-fluid mb-4 w-50 rounded-circle">
+          <h3 class="text-black">About The Author</h3>
+          <p>Even the all-powerful Pointing has no control about the blind texts it is an almost unorthographic life One
+            day however a small line of blind text by the name of Lorem Ipsum decided to leave for the far World of
+            Grammar.</p>
+          <p><a href="#" class="btn btn-primary btn-md text-white">Read More</a></p>
+        </div>
+
+        <div class="sidebar-box">
+          <h3 class="text-black">Paragraph</h3>
+          <p>When she reached the first hills of the Italic Mountains, she had a last view back on the skyline of her
+            hometown Bookmarksgrove, the headline of Alphabet Village and the subline of her own road, the Line Lane.
+            Pityful a rethoric question ran over her cheek, then she continued her way.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Smart TOC Generation JS -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const content = document.querySelector('.content-body');
+    const tocList = document.getElementById('toc-list');
+    const tocContainer = document.getElementById('toc-container');
+
+    if (!content || !tocList) return;
+
+    const headings = content.querySelectorAll('h1, h2, h3');
+
+    if (headings.length < 2) {
+      if (tocContainer) tocContainer.style.display = 'none';
+      return;
+    }
+
+    if (tocContainer) tocContainer.style.display = 'block';
+
+    headings.forEach((heading, index) => {
+      // Create ID if not exists
+      if (!heading.id) {
+        heading.id = 'heading-' + index;
+      }
+
+      const li = document.createElement('li');
+      li.style.marginLeft = (parseInt(heading.tagName.substring(1)) - 1) * 15 + 'px';
+
+      const a = document.createElement('a');
+      a.href = '#' + heading.id;
+      a.textContent = heading.textContent;
+      a.className = 'text-muted';
+      a.style.display = 'block';
+      a.style.padding = '4px 0';
+      a.style.transition = 'color 0.2s';
+
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById(heading.id).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+
+      li.appendChild(a);
+      tocList.appendChild(li);
+    });
+
+    // Highlight active heading on scroll
+    if (window.IntersectionObserver) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const id = entry.target.getAttribute('id');
+          const tocLink = document.querySelector(`#toc-list a[href="#${id}"]`);
+          if (entry.isIntersecting) {
+            document.querySelectorAll('#toc-list a').forEach(a => a.classList.remove('text-primary', 'font-weight-bold'));
+            if (tocLink) tocLink.classList.add('text-primary', 'font-weight-bold');
+          }
+        });
+      }, { rootMargin: '0px 0px -80% 0px' });
+
+      headings.forEach(heading => observer.observe(heading));
+    }
+  });
+</script>
+
+{% endblock %}

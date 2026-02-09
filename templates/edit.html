@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="site-section">
+  <div class="container">
+
+    <div class="row justify-content-center text-center mb-5">
+      <div class="col-md-10">
+        <div class="heading-39101 mb-5">
+          <span class="backdrop text-center">Blog</span>
+          <span class="subtitle-39191">Edit or Create New Post</span>
+          <h3>Edit or Create New Post</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-8 mb-5">
+        <form action="/edit/{{ post.s_no if post else 0 }}" method="post" enctype="multipart/form-data">
+          <div class="form-group row">
+            <div class="col-md-6 mb-4 mb-lg-0">
+              <input type="text" class="form-control" name="title" placeholder="Title"
+                value="{{ post.title if post else '' }}">
+            </div>
+            <div class="col-md-6">
+              <input type="text" class="form-control" name="blogby" placeholder="blogby"
+                value="{{ post.blogby if post else '' }}">
+            </div>
+          </div>
+
+          <div class="form-group row">
+            <div class="col-md-12">
+              <input type="text" class="form-control" name="slug" placeholder="slug"
+                value="{{ post.slug if post else '' }}">
+            </div>
+          </div>
+
+          <div class="form-group row">
+            <div class="col-md-12">
+              {{ ckeditor.create(name='content', value=post.content if post else '') }}
+              {{ ckeditor.load() }}
+              {{ ckeditor.config(name='content') }}
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-md-12">
+              <label>Featured Image</label>
+              <input type="file" name="img_file" class="form-control-file">
+              {% if post and post.img %}
+              <small>Current Image: {{ post.img }}</small>
+              {% endif %}
+            </div>
+          </div>
+          <div class="form-group row">
+            <div class="col-md-6 mr-auto">
+              <input type="submit" class="btn btn-block btn-primary text-white py-3 px-5" value="Submit Blog">
+            </div>
+          </div>
+        </form>
+      </div>
+      {% endblock %}
